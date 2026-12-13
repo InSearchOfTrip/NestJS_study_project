@@ -1,42 +1,49 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { Prisma } from '../generated/prisma/client.js';
 
 @Injectable()
 export class TasksService {
+
+    constructor(private readonly prisma: PrismaService) { }
 
     private tasks = [{ id: 1, title: 'Task 1', description: 'Description for Task 1' },
     { id: 2, title: 'Task 2', description: 'Description for Task 2' },
     { id: 3, title: 'Task 3', description: 'Description for Task 3' },];
 
 
-    getTasksFromService() {
-        return this.tasks;
+    async getTasksFromService() {
+        return await this.prisma.task.findMany();
     }
-    getTaskByIdFromService(id: number) {
-        const task = this.tasks.find((task) => task.id === id);
+    async getTaskByIdFromService(id: number) {
+        const task = await this.prisma.task.findUnique({ where: { id } });
 
         if (!task) throw new NotFoundException(`Task with id ${id} not found`);
 
         return task;
     }
-    createTaskFromService(dto: CreateTaskDto) {
-        const task = {
-            id: Math.max(...this.tasks.map((task) => task.id), 0) + 1,
-            ...dto,
-        };
-
-        this.tasks.push(task);
-        return task;
+    async createTaskFromService(dto: CreateTaskDto) {
+        return await this.prisma.task.create({ data: dto });
     }
 
-    updateTaskFromService(id: number, dto: CreateTaskDto) {
-        const task = this.getTaskByIdFromService(id);
+    async updateTaskFromService(id: number, dto: CreateTaskDto) {
+        try {
+            return await this.prisma.task.update({
+                where: { id },
+                data: dto,
+            });
+        } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2025'
+            ) {
+                throw new NotFoundException(`Task with id ${id} not found`);
+            }
 
-        task.title = dto.title;
-        task.description = dto.description;
-
-        return task;
+            throw error;
+        }
     }
 
     patchTaskFromService(id: number, dto: UpdateTaskDto) {
@@ -48,13 +55,13 @@ export class TasksService {
         if (Object.keys(updates).length === 0) {
             throw new BadRequestException('Provide at least one field to update');
         }
-        
+
         Object.assign(task, updates);
         return task;
     }
 
-    deleteTaskFromService(id: number) {
-        const task = this.getTaskByIdFromService(id);
+    async deleteTaskFromService(id: number) {
+        const task = await this.getTaskByIdFromService(id);
         this.tasks.splice(this.tasks.indexOf(task), 1)
     }
 }
