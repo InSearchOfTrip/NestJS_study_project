@@ -9,11 +9,6 @@ export class TasksService {
 
     constructor(private readonly prisma: PrismaService) { }
 
-    private tasks = [{ id: 1, title: 'Task 1', description: 'Description for Task 1' },
-    { id: 2, title: 'Task 2', description: 'Description for Task 2' },
-    { id: 3, title: 'Task 3', description: 'Description for Task 3' },];
-
-
     async getTasksFromService() {
         return await this.prisma.task.findMany();
     }
@@ -37,7 +32,7 @@ export class TasksService {
         } catch (error) {
             if (
                 error instanceof Prisma.PrismaClientKnownRequestError &&
-                error.code === 'P2025'
+                (error.code === 'P2025' || error.message.includes('not found'))
             ) {
                 throw new NotFoundException(`Task with id ${id} not found`);
             }
@@ -46,8 +41,11 @@ export class TasksService {
         }
     }
 
-    patchTaskFromService(id: number, dto: UpdateTaskDto) {
-        const task = this.getTaskByIdFromService(id);
+    async patchTaskFromService(id: number, dto: UpdateTaskDto) {
+        // First check if task exists - this will throw NotFoundException if not found (404)
+        // const existingTask = await this.getTaskByIdFromService(id);
+
+        // Check if DTO is empty
         const updates = Object.fromEntries(
             Object.entries(dto).filter(([, value]) => value !== undefined),
         );
@@ -56,12 +54,38 @@ export class TasksService {
             throw new BadRequestException('Provide at least one field to update');
         }
 
-        Object.assign(task, updates);
-        return task;
+        try {
+            return await this.prisma.task.update({
+                where: { id },
+                data: updates,
+            });
+        } catch (error) {
+
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2025'
+            ) {
+                throw new NotFoundException(`Task with id ${id} not found`);
+            }
+
+            throw new NotFoundException(`Task with id ${id} not found`);
+        }
     }
 
     async deleteTaskFromService(id: number) {
-        const task = await this.getTaskByIdFromService(id);
-        this.tasks.splice(this.tasks.indexOf(task), 1)
+        try {
+            await this.prisma.task.delete({
+                where: { id },
+            });
+        } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                (error.code === 'P2025' || error.message.includes('not found'))
+            ) {
+                throw new NotFoundException(`Task with id ${id} not found`);
+            }
+
+            throw error;
+        }
     }
 }

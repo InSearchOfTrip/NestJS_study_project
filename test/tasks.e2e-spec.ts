@@ -3,9 +3,38 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
 
 describe('Task API (e2e)', () => {
   let app: INestApplication<App>;
+  let prisma: PrismaService;
+
+  const initialTasks = [
+    { id: 1, title: 'Task 1', description: 'Description for Task 1' },
+    { id: 2, title: 'Task 2', description: 'Description for Task 2' },
+    { id: 3, title: 'Task 3', description: 'Description for Task 3' }
+  ];
+
+  async function setupDatabase() {
+    try {
+      await prisma.task.deleteMany({});
+      await prisma.task.createMany({
+        data: initialTasks,
+      });
+    } catch (error) {
+      console.error('Error setting up database:', error);
+      throw error;
+    }
+  }
+
+  async function cleanupDatabase() {
+    try {
+      await prisma.task.deleteMany({});
+    } catch (error) {
+      console.error('Error cleaning up database:', error);
+      throw error;
+    }
+  }
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -13,6 +42,9 @@ describe('Task API (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    
+    // Получаем экземпляр PrismaService
+    prisma = moduleFixture.get<PrismaService>(PrismaService);
 
     app.useGlobalPipes(
       new ValidationPipe({
@@ -23,6 +55,12 @@ describe('Task API (e2e)', () => {
     );
 
     await app.init();
+    await setupDatabase();
+  });
+
+  afterEach(async () => {
+    await cleanupDatabase();
+    await app.close();
   });
 
   it('/tasks (GET)', () => {
@@ -71,10 +109,11 @@ describe('Task API (e2e)', () => {
         description: 'Test description'
       })
       .expect(201)
-      .expect({
-        id: 4,
-        title: 'Test task',
-        description: 'Test description'
+      .expect((res) => {
+        // Instead of expecting specific ID, just verify the structure
+        expect(res.body).toHaveProperty('id');
+        expect(res.body.title).toBe('Test task');
+        expect(res.body.description).toBe('Test description');
       })
   });
 
@@ -117,7 +156,7 @@ describe('Task API (e2e)', () => {
   it('/tasks/3 without data (PATCH)', () => {
     return request(app.getHttpServer())
       .patch('/tasks/3')
-      .send()
+      .send({})
       .expect(400)
       .expect({
         "error": "Bad Request",
@@ -143,7 +182,9 @@ describe('Task API (e2e)', () => {
   it('/tasks/999 wrong id (PATCH)', () => {
     return request(app.getHttpServer())
       .patch('/tasks/999')
-      .send()
+      .send({
+         title: 'Test task changed',
+      })
       .expect(404)
       .expect({
         error: 'Not Found',

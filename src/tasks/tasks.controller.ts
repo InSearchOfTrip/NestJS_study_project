@@ -8,39 +8,38 @@ export class TasksController {
     constructor(private readonly tasksService: TasksService) { }
 
     @Get()
-    getTasksFromController() {
-        return this.tasksService.getTasksFromService();
+    async getTasksFromController() {
+        return await this.tasksService.getTasksFromService();
     }
     @Get(':id')
-    getTaskByIdFromController(@Param('id', ParseIntPipe) id: number) {
-        return this.tasksService.getTaskByIdFromService(id);
+    async getTaskByIdFromController(@Param('id', ParseIntPipe) id: number) {
+        return await this.tasksService.getTaskByIdFromService(id);
     }
     @Put(':id')
-    updateTaskFromController(
+    async updateTaskFromController(
         @Param('id', ParseIntPipe) id: number,
         @Body() dto: CreateTaskDto
     ) {
-        return this.tasksService.updateTaskFromService(id, dto);
+        return await this.tasksService.updateTaskFromService(id, dto);
     }
 
     @Post()
-    createTaskFromController(@Body() dto: CreateTaskDto) {
-        return this.tasksService.createTaskFromService(dto);
+    async createTaskFromController(@Body() dto: CreateTaskDto) {
+        return await this.tasksService.createTaskFromService(dto);
     }
 
     @Patch(':id')
-    patchTaskFromController(
+    async patchTaskFromController(
         @Param('id', ParseIntPipe) id: number,
         @Body() dto: UpdateTaskDto
     ) {
-        return this.tasksService.patchTaskFromService(id, dto)
+        // This will be handled by the service method which has proper error handling
+        return await this.tasksService.patchTaskFromService(id, dto)
     }
-
-
 
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    deleteTaskFromController(@Param('id', ParseIntPipe) id: number) {
-        this.tasksService.deleteTaskFromService(id);
+    async deleteTaskFromController(@Param('id', ParseIntPipe) id: number) {
+       return await this.tasksService.deleteTaskFromService(id);
     }
 }
