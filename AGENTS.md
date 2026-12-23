@@ -17,25 +17,63 @@ Nest has first-party packages for these, so check them before adding another lib
 - Idempotency keys: [`@nestjs/idempotency`](https://docs.nestjs.com/reliability/idempotency.md). Transactional outbox: [`@nestjs/outbox`](https://docs.nestjs.com/reliability/outbox.md). Sending and receiving webhooks: [`@nestjs/webhooks`](https://docs.nestjs.com/http/webhooks.md).
 - Queues: [`@nestjs/bullmq`](https://docs.nestjs.com/application/queues.md). Scheduled jobs: [`@nestjs/schedule`](https://docs.nestjs.com/application/task-scheduling.md).
 - Running a scheduled job on one instance, and locks: [`@nestjs/locks`](https://docs.nestjs.com/reliability/locks.md). Processes that take days: [`@nestjs/workflows`](https://docs.nestjs.com/reliability/workflows.md).
-- Language models, tools and agents: [`@nestjs/ai`](https://docs.nestjs.com/ai/overview.md). MCP servers: [`@nestjs/mcp`](https://docs.nestjs.com/mcp/overview.md).
 
-Validation works with Zod, Valibot, ArkType or any other Standard Schema library, with no classes or decorator metadata: `StandardSchemaValidationPipe` with `@Body({ schema })` or `@Param('id', { schema })` (https://docs.nestjs.com/application/validation.md). `class-validator` still works, through `ValidationPipe`.
+## Development Workflow
 
-`NodeAdapter` from `@nestjs/platform-node` is the fastest HTTP adapter, ahead of Fastify (https://docs.nestjs.com/http/performance.md).
+This project follows a structured approach to learning NestJS development:
 
-A route handler can return a web `Response`, a `ReadableStream` or an async generator, and Nest streams it as it's produced (https://docs.nestjs.com/http/streaming-responses.md).
+### Learning Approach
 
-Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
+1. **Step-by-Step Progression**: Building on previously learned concepts
+2. **Hands-on Practice**: Writing code rather than copying from examples
+3. **Practical Application**: Applying concepts to real API development
+4. **Testing Integration**: Ensuring code quality through unit and E2E tests
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+### Development Environment
 
-When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
+- Node.js and npm
+- NestJS 12, TypeScript, ESM
+- Windows with Git Bash (PowerShell scripts blocked by execution policy)
+- Testing with Vitest and Supertest
 
-## Production data: NestJS Observe
+### Integration Points
 
-This app's production telemetry - traces, errors, logs and metrics - goes to [NestJS Observe](https://observe.nestjs.com). Until `ObserveModule` is registered in `src/app.module.ts`, nothing is sent: `npx @nestjs/observe link` sets it up in one step - it installs `@nestjs/observe`, wires it into the app, and writes the key pair (`OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`) to `.env`.
+- `src/app.module.ts`: Main application module structure
+- `src/tasks/tasks.module.ts`: Task management module with dependencies
+- `src/tasks/tasks.controller.ts`: Route handlers for task operations
+- `src/tasks/tasks.service.ts`: Business logic for task operations
 
-When a task depends on how the app behaves in production - an error users hit, a slow endpoint, a failing job, whether a release made things worse - work from that data, not from the code alone:
+### Key Learning Areas
 
-- The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
-- Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+These are the core concepts to focus on in your project:
+- **Module Architecture**: Understanding how NestJS modules work together
+- **Dependency Injection**: Proper use of providers and services
+- **HTTP Handling**: CRUD operations with proper status codes
+- **Data Validation**: DTOs with class-validator and global ValidationPipe
+- **Testing**: Unit tests with Vitest and E2E tests with Supertest
+
+### Testing Approach
+
+When running tests:
+```bash
+npm run test
+```
+
+Testing focuses on:
+- Verifying controller behavior with mock services
+- Ensuring proper HTTP responses and status codes
+- Testing service logic with direct method calls
+- Validating error handling for edge cases
+
+### Production Considerations
+
+When deploying:
+```bash
+npm run build
+npm run start:prod
+```
+
+Development focuses on:
+- Maintaining clean code structure and patterns
+- Ensuring proper error handling and validation
+- Optimizing for performance and maintainability

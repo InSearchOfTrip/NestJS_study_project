@@ -23,7 +23,22 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository with AI agent integration.
+
+## AI Agent Integration
+
+This project utilizes AI agents to enhance development workflow and code quality. The AI agents provide:
+
+- **Code Quality Analysis**: Continuous review of NestJS patterns and TypeScript best practices
+- **Performance Optimization**: Suggestions for database operations and API performance
+- **Security Review**: Identification of potential vulnerabilities and security issues
+- **Testing Enhancement**: Recommendations for better test coverage and patterns
+
+The AI agents are configured to work with:
+- `src/app.module.ts` for module structure analysis
+- `src/tasks/tasks.module.ts` for task-related code review
+- `src/tasks/tasks.controller.ts` for route handler optimization
+- `src/tasks/tasks.service.ts` for database interaction analysis
 
 ## Project setup
 
