@@ -2,14 +2,25 @@ import { Controller, Get, Post, Put, Delete, HttpCode, HttpStatus, Body, Param, 
 import { TasksService } from './tasks.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { UseGuards } from '@nestjs/common';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 
+interface User {
+  id: number;
+  email: string;
+  role: string;
+}
+
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('tasks')
 export class TasksController {
     constructor(private readonly tasksService: TasksService) { }
 
     @Get()
-    async getTasksFromController() {
-        return await this.tasksService.getTasksFromService();
+    async getTasksFromController(@CurrentUser() user: User) {
+        return await this.tasksService.getTasksFromService(user.id);
     }
     @Get(':id')
     async getTaskByIdFromController(@Param('id', ParseIntPipe) id: number) {

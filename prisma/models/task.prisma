@@ -3,6 +3,8 @@ model Task {
   title       String
   description String
   completed   Boolean  @default(false)
+  taskAssignments TaskAssignment[] 
+  userId      Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

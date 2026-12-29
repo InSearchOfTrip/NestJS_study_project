@@ -45,21 +45,23 @@ export class AuthService {
         };
     }
 
-    async login(dto: LoginDto) {
+    async validateUser(email: string, password: string): Promise<any> {
         const user = await this.prisma.user.findUnique({
-            where: {
-                email: dto.email
-            }
-        })
+            where: { email }
+        });
+
+        if (user && await bcrypt.compare(password, user.passwordHash)) {
+            return { id: user.id, email: user.email, role: user.role };
+        }
+
+        return null;
+    }
+
+    async login(dto: LoginDto) {
+        const user = await this.validateUser(dto.email, dto.password);
 
         if (!user) {
             throw new UnauthorizedException("Invalid email or password");
-        }
-
-        const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
-
-        if (!isPasswordValid) {
-            throw new UnauthorizedException('Invalid email or password');
         }
 
         const payload = { sub: user.id, email: user.email };
@@ -68,10 +70,10 @@ export class AuthService {
         return {
             user: {
                 id: user.id,
-                email: user.email
+                email: user.email,
+                role: user.role
             },
             token
         };
     }
-
 }

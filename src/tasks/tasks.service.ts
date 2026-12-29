@@ -3,16 +3,20 @@ import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PrismaErrorHandler } from '../prisma/prisma-error.handler.js';
-import { Prisma } from '../generated/prisma/client.js';
+// import { Prisma } from '../generated/prisma/client.js';
 
 @Injectable()
 export class TasksService {
 
     constructor(private readonly prisma: PrismaService) { }
 
-    async getTasksFromService() {
+    async getTasksFromService(userId: number) {
         try {
-            return await this.prisma.task.findMany();
+            return await this.prisma.task.findMany({
+                where: {
+                    userId: userId
+                }
+            });
         } catch (error) {
             PrismaErrorHandler.handlePrismaError(undefined, error);
         }

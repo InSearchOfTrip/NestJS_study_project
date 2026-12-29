@@ -1,0 +1,6 @@
+model TaskAssignment {
+    userId: Int
+    taskId: Int
+    user    User   @relation(fields: [userId], references: [id])
+    task    Task   @relation(fields: [taskId], references: [id])
+}
